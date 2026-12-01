@@ -71,14 +71,6 @@ const Catalogo = () => {
 
     const requisicao = useRef(0)
 
-    // CADA LIVRO JÁ VEM COM A "SITUACAO" CALCULADA PELA API. AO RESERVAR, MARCA O LIVRO NA HORA;
-    // SE A RESERVA FALHAR (ALGUÉM RESERVOU ANTES), RECARREGA PARA MOSTRAR A SITUAÇÃO ATUAL.
-    const { reservar, reservando, aviso, erro: erroReserva } = useReservar((id) => {
-
-        if (id) setIndisponiveis((atual) => new Set(atual).add(id))
-        else carregar(0, "atualizar")
-    })
-
     useEffect(() => {
         list("categorias", RESOURCES.categorias.embeddedKey, { size: 100 })
             .then((p) => setCategorias(p.items))
@@ -128,6 +120,14 @@ const Catalogo = () => {
 
     }, [categoria, termo])
 
+    // CADA LIVRO JÁ VEM COM A "SITUACAO" CALCULADA PELA API. AO RESERVAR, MARCA O LIVRO NA HORA;
+    // SE A RESERVA FALHAR (ALGUÉM RESERVOU ANTES), RECARREGA PARA MOSTRAR A SITUAÇÃO ATUAL.
+    const { reservar, reservando, aviso, erro: erroReserva } = useReservar((id) => {
+
+        if (id) setIndisponiveis((atual) => new Set(atual).add(id))
+        else carregar(0, "atualizar")
+    })
+
     // RECARREGA AO ABRIR, AO VOLTAR PARA A TELA E QUANDO A BUSCA OU A CATEGORIA MUDAM
     useFocusEffect(
         useCallback(() => {
@@ -136,12 +136,14 @@ const Catalogo = () => {
     )
 
     // COM OS LEMBRETES LIGADOS, REFAZ OS AVISOS DE DEVOLUÇÃO DO CLIENTE AO ABRIR O CATÁLOGO
+    const usuarioId = usuario?.id
+
     useFocusEffect(
         useCallback(() => {
 
-            if (notificacoes && usuario?.id) sincronizarLembretes(usuario.id).catch(() => {})
+            if (notificacoes && usuarioId) sincronizarLembretes(usuarioId).catch(() => {})
 
-        }, [notificacoes, usuario?.id])
+        }, [notificacoes, usuarioId])
     )
 
     // ESPERA O CLIENTE PARAR DE DIGITAR ANTES DE BUSCAR
